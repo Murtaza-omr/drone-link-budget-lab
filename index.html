@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر ميزانية رابط المسيّرات | Drone Link Budget Lab — المبرمج مرتضى</title>
+<meta name="description" content="حاسبة هندسية حقيقية لمدى رابط التحكم والفيديو للمسيّرات: FSPL وEIRP وهامش الخبو ومنطقة فريسنل وخلوص العوائق. Real drone RF link-budget, Fresnel zone and range planner by Programmer Mortada.">
+<style>
+:root{--bg:#070b16;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f6ff;--mut:#9fb0cc;--acc:#22d3ee;--acc2:#a78bfa;--good:#34d399;--warn:#fbbf24;--bad:#fb7185;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#164e63 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#4c1d95 0,transparent 55%),var(--bg);color:var(--txt);min-height:100vh}
+a{color:var(--acc)}button,input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 110px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(167,139,250,.12));backdrop-filter:blur(10px);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{margin:0;font-size:clamp(22px,4vw,36px);line-height:1.25}.sub{color:var(--mut);margin-top:6px;max-width:720px;line-height:1.7}
+.credit{font-weight:800;color:#fff;background:linear-gradient(90deg,#0891b2,#7c3aed);padding:8px 14px;border-radius:999px;white-space:nowrap}
+.langbtn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;transition:.2s}.langbtn:hover{transform:translateY(-2px);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(8px);animation:rise .6s ease both}
+.card h2{margin:0 0 12px;font-size:18px;display:flex;gap:8px;align-items:center}
+.icon{width:26px;height:26px;flex:0 0 26px}.icon *{transform-origin:center}
+.spin{animation:spin 7s linear infinite}.pulse{animation:pulse 2s ease-in-out infinite}.wave{animation:wave 2.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}@keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
+.dash{grid-column:1/-1;background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(255,255,255,.04))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.kpi{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:12px;transition:.25s}.kpi:hover{transform:translateY(-3px);border-color:var(--acc)}
+.kpi .v{font-size:clamp(18px,3vw,26px);font-weight:900;direction:ltr;text-align:start}.kpi .l{color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.5}
+.bar{height:8px;background:rgba(255,255,255,.12);border-radius:99px;margin-top:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.verdict{margin-top:12px;padding:13px 15px;border-radius:16px;font-weight:800;line-height:1.7;border:1px solid var(--line)}
+.verdict.good{background:rgba(52,211,153,.14);border-color:var(--good)}.verdict.warn{background:rgba(251,191,36,.14);border-color:var(--warn)}.verdict.bad{background:rgba(251,113,133,.15);border-color:var(--bad)}
+label{display:block;color:var(--mut);font-size:13px;margin:11px 0 5px;line-height:1.5}
+input,select{width:100%;background:rgba(0,0,0,.35);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px 11px;outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+input.invalid{border-color:var(--bad);box-shadow:0 0 0 3px rgba(251,113,133,.25)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.btn{background:linear-gradient(90deg,#0891b2,#7c3aed);color:#fff;border:0;border-radius:13px;padding:11px 15px;cursor:pointer;font-weight:800;transition:.2s;margin:6px 3px 0}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}.btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+canvas{width:100%;height:auto;aspect-ratio:640/300;display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{color:var(--mut)}
+.scroll{overflow-x:auto}.mut{color:var(--mut);line-height:1.75;font-size:13.5px}.mono{direction:ltr;font-family:ui-monospace,Menlo,Consolas,monospace}
+#log{max-height:190px;overflow:auto;font-size:13px;line-height:1.9;color:var(--mut)}
+svg.profile{width:100%;height:auto;display:block}
+.droneBob{animation:bob 3s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.sig{stroke-dasharray:7 7;animation:dash 1.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-28}}
+/* Sabouna */
+#sabBtn{position:fixed;inset-inline-end:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 55%,#991b1b);cursor:pointer;z-index:60;box-shadow:0 12px 32px rgba(239,68,68,.45);transition:.2s;padding:0}
+#sabBtn:hover{transform:scale(1.07)}#sabBtn:active{transform:scale(.94)}
+.eye{position:absolute;top:22px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:15px}.eye.r{inset-inline-end:15px}
+.pupil{position:absolute;width:7px;height:7px;background:#111;border-radius:50%;left:3px;top:5px;transition:transform .08s linear}
+#sabPanel{position:fixed;inset-inline-end:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:min(390px,calc(100vw - 28px));max-height:min(560px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#0d1526;border:1px solid var(--line);border-radius:22px;z-index:61;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden;transition:.28s cubic-bezier(.2,.9,.3,1.2)}
+#sabPanel[hidden]{display:none}#sabPanel.open{animation:pop .3s ease both}@keyframes pop{from{opacity:0;transform:scale(.85) translateY(16px)}to{opacity:1;transform:none}}
+#sabHead{padding:13px 16px;background:linear-gradient(90deg,#b91c1c,#7c3aed);font-weight:900;display:flex;justify-content:space-between;align-items:center}
+#sabHead button{background:none;border:0;color:#fff;font-size:19px;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:13px;overflow:auto;display:flex;flex-direction:column;gap:9px;min-height:180px}
+.msg{padding:10px 12px;border-radius:15px;line-height:1.75;font-size:14px;white-space:pre-wrap;max-width:92%}
+.msg.bot{background:rgba(255,255,255,.08);align-self:flex-start}.msg.me{background:linear-gradient(90deg,#0891b2,#7c3aed);align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 9px}.chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer;font-size:12.5px}.chip:hover{border-color:var(--acc)}
+#sabForm{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}#sabForm input{flex:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1 data-i="title"></h1>
+    <div class="sub" data-i="subtitle"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="credit" data-i="credit"></span>
+      <button class="langbtn" id="langBtn" type="button"></button>
+    </div>
+  </div>
+  <svg class="icon" style="width:92px;height:92px;flex-basis:92px" viewBox="0 0 100 100" aria-hidden="true">
+    <g class="spin" style="transform-origin:50px 50px"><circle cx="50" cy="50" r="40" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="8 9" opacity=".7"/></g>
+    <circle class="pulse" cx="50" cy="50" r="13" fill="#22d3ee"/>
+    <path class="wave" d="M28 34a30 30 0 0 1 44 0" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/>
+    <path class="wave" style="animation-delay:.5s" d="M20 24a44 44 0 0 1 60 0" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+</header>
+
+<section class="grid">
+  <div class="card dash">
+    <h2><svg class="icon" viewBox="0 0 24 24"><path class="pulse" d="M4 19V9m8 10V5m8 14v-8" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span data-i="dash"></span></h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <p class="mut" data-i="honest"></p>
+  </div>
+
+  <div class="card">
+    <h2><svg class="icon" viewBox="0 0 24 24"><circle class="pulse" cx="12" cy="12" r="3" fill="#22d3ee"/><path class="wave" d="M6 6a9 9 0 0 1 12 0M3.5 3.5a13 13 0 0 1 17 0" stroke="#a78bfa" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span data-i="linkIn"></span></h2>
+    <label data-i="preset" for="preset"></label>
+    <select id="preset">
+      <option value="custom"></option>
+      <option value="elrs24">2.4 GHz — 100 mW / −108 dBm</option>
+      <option value="elrs868">868 MHz — 100 mW / −117 dBm</option>
+      <option value="fpv58" selected>5.8 GHz — 600 mW / −90 dBm</option>
+      <option value="tele900">900 MHz — 500 mW / −110 dBm</option>
+      <option value="wifi24">2.4 GHz Wi-Fi — 100 mW / −85 dBm</option>
+    </select>
+    <div class="row">
+      <div><label data-i="freq" for="freq"></label><input id="freq" type="number" value="5800" min="10" max="60000" step="any"></div>
+      <div><label data-i="txmw" for="txmw"></label><input id="txmw" type="number" value="600" min="0.01" max="100000" step="any"></div>
+      <div><label data-i="txgain" for="txgain"></label><input id="txgain" type="number" value="2" min="-10" max="40" step="any"></div>
+      <div><label data-i="rxgain" for="rxgain"></label><input id="rxgain" type="number" value="6" min="-10" max="40" step="any"></div>
+      <div><label data-i="txloss" for="txloss"></label><input id="txloss" type="number" value="1" min="0" max="30" step="any"></div>
+      <div><label data-i="rxloss" for="rxloss"></label><input id="rxloss" type="number" value="1" min="0" max="30" step="any"></div>
+      <div><label data-i="extra" for="extra"></label><input id="extra" type="number" value="2" min="0" max="60" step="any"></div>
+      <div><label data-i="sens" for="sens"></label><input id="sens" type="number" value="-90" min="-160" max="-30" step="any"></div>
+      <div><label data-i="fade" for="fade"></label><input id="fade" type="number" value="10" min="0" max="40" step="any"></div>
+      <div><label data-i="dist" for="dist"></label><input id="dist" type="number" value="1" min="0.01" max="200" step="any"></div>
+    </div>
+    <label><span data-i="distSlide"></span>: <b class="mono" id="distVal"></b></label>
+    <input id="distRange" type="range" min="0.1" max="20" step="0.1" value="1">
+    <p class="mut" data-i="presetNote"></p>
+  </div>
+
+  <div class="card">
+    <h2><svg class="icon" viewBox="0 0 24 24"><path class="wave" d="M3 19 9 8l4 6 3-4 5 9z" fill="none" stroke="#34d399" stroke-width="2" stroke-linejoin="round"/></svg><span data-i="geoIn"></span></h2>
+    <div class="row">
+      <div><label data-i="groundH" for="groundH"></label><input id="groundH" type="number" value="2" min="0" max="500" step="any"></div>
+      <div><label data-i="droneH" for="droneH"></label><input id="droneH" type="number" value="60" min="0" max="1000" step="any"></div>
+      <div><label data-i="obstH" for="obstH"></label><input id="obstH" type="number" value="12" min="0" max="1000" step="any"></div>
+      <div><label data-i="obstAt" for="obstAt"></label><input id="obstAt" type="number" value="50" min="1" max="99" step="any"></div>
+    </div>
+    <svg class="profile" id="profile" viewBox="0 0 560 250" role="img" aria-label="Path profile with Fresnel zone"></svg>
+    <div id="geoOut" class="mut"></div>
+  </div>
+
+  <div class="card">
+    <h2><span data-i="chart1"></span></h2>
+    <canvas id="chartMargin" width="640" height="300" role="img" aria-label="Link margin versus distance chart"></canvas>
+    <p class="mut" data-i="chart1Note"></p>
+  </div>
+  <div class="card">
+    <h2><span data-i="chart2"></span></h2>
+    <canvas id="chartWater" width="640" height="300" role="img" aria-label="Link budget waterfall chart"></canvas>
+    <p class="mut" data-i="chart2Note"></p>
+  </div>
+
+  <div class="card">
+    <h2><span data-i="upgrade"></span></h2>
+    <div class="scroll"><table id="upgradeTbl"></table></div>
+    <p class="mut" data-i="upgradeNote"></p>
+  </div>
+
+  <div class="card">
+    <h2><span data-i="scenarios"></span></h2>
+    <label data-i="scName" for="scName"></label>
+    <input id="scName" type="text" maxlength="60">
+    <div>
+      <button class="btn" id="saveSc" type="button"></button>
+      <button class="btn ghost" id="exportCsv" type="button">CSV</button>
+      <button class="btn ghost" id="exportJson" type="button">JSON</button>
+      <button class="btn ghost" id="copySum" type="button"></button>
+    </div>
+    <div class="scroll" style="margin-top:10px"><table id="scTbl"></table></div>
+    <p class="mut" data-i="scNote"></p>
+  </div>
+
+  <div class="card">
+    <h2><span data-i="how"></span></h2>
+    <div class="mut" id="howTxt"></div>
+    <div class="mono mut" style="margin-top:8px">
+      FSPL = 32.44 + 20·log₁₀(f MHz) + 20·log₁₀(d km)<br>
+      EIRP = P<sub>TX</sub> + G<sub>TX</sub> − L<sub>TX</sub><br>
+      P<sub>RX</sub> = EIRP − FSPL + G<sub>RX</sub> − L<sub>RX</sub> − L<sub>extra</sub><br>
+      F₁ = √(λ·d₁·d₂/(d₁+d₂))
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span data-i="events"></span></h2>
+    <div id="log"></div>
+  </div>
+</section>
+<footer class="mut" style="text-align:center;margin-top:18px" data-i="footer"></footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+  <span class="eye l"><span class="pupil"></span></span>
+  <span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" hidden role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><span>صابونة AI · Sabouna AI</span><button id="sabClose" type="button" aria-label="close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div class="chips" id="sabChips"></div>
+  <form id="sabForm"><input id="sabInput" autocomplete="off" aria-label="Sabouna AI message"><button class="btn" type="submit" id="sabSend"></button></form>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let lang="ar";try{lang=localStorage.getItem("dlb-lang")==="en"?"en":"ar";}catch(e){}
+const T={
+ar:{title:"مختبر ميزانية رابط المسيّرات",subtitle:"احسب مدى رابط التحكم أو الفيديو من أرقام جهازك الحقيقية: قدرة الإرسال وكسب الهوائيات والخسائر وحساسية المستقبِل — مع منطقة فريسنل وخلوص العوائق وهامش الخبو، قبل ما تطير وتتفاجأ بانقطاع الإشارة.",
+credit:"المبرمج مرتضى · Programmer Mortada",langBtn:"English",dash:"لوحة التحكم — مؤشرات الرابط الحية",
+honest:"صدق الحساب: هذا نموذج فضاء حر (Free-Space) مع خسائر إضافية تدخلها أنت. التداخل والانعكاسات والطقس وأنماط الهوائي الحقيقية قد تقلل المدى الفعلي — لذلك هامش الخبو ضروري، والرقم الأقصى حدّ نظري لا وعد ميداني. التزم بحدود القدرة والتردد القانونية في بلدك وبقواعد الطيران المحلية.",
+linkIn:"مدخلات الرابط",preset:"إعداد جاهز كنقطة بداية (قابل للتعديل)",custom:"مخصص — أدخل أرقام جهازك",
+freq:"التردد (MHz)",txmw:"قدرة الإرسال (mW)",txgain:"كسب هوائي الإرسال (dBi)",rxgain:"كسب هوائي الاستقبال (dBi)",
+txloss:"خسارة كابل/موصلات الإرسال (dB)",rxloss:"خسارة كابل/موصلات الاستقبال (dB)",extra:"خسائر إضافية: استقطاب/جسم/عوائق (dB)",
+sens:"حساسية المستقبِل (dBm)",fade:"هامش الخبو المطلوب (dB)",dist:"المسافة المخططة (km)",distSlide:"جرّب المسافة",
+presetNote:"الإعدادات الجاهزة قيم بداية نموذجية منشورة لأنظمة معروفة، ليست مواصفة لجهازك — استبدلها بأرقام ورقة بيانات جهازك وهوائياتك.",
+geoIn:"هندسة المسار وفريسنل",groundH:"ارتفاع هوائي الأرض (m)",droneH:"ارتفاع المسيّرة (m)",obstH:"ارتفاع أعلى عائق (m)",obstAt:"موقع العائق من الأرض (%)",
+chart1:"هامش الرابط مقابل المسافة",chart1Note:"المنحنى والنقطة يعرضان الهامش قبل خصم الخبو؛ الخط الأفقي هو هامش الخبو المطلوب، والفرق بين النقطة والخط هو هامش لوحة التحكم بعد الخبو.",
+chart2:"شلال الميزانية (dB)",chart2Note:"كل عمود مكوّن حقيقي من حسابك: مكاسب موجبة وخسائر سالبة تنتهي بقدرة الاستقبال.",
+upgrade:"ماذا تشتري الترقية؟",upgradeNote:"كل +6 dB تضاعف مدى الفضاء الحر. هوائي اتجاهي جيد غالباً أرخص وأفعَل من رفع القدرة — لكنه يحتاج توجيهاً.",
+scenarios:"سيناريوهات محفوظة ومقارنة",scName:"اسم السيناريو",saveSc:"حفظ السيناريو",copySum:"نسخ ملخص",
+scNote:"تُحفظ السيناريوهات في متصفحك فقط (localStorage) ولا تُرسل لأي خادم.",
+how:"طريقة الاستخدام",events:"سجل الأحداث",
+footer:"مختبر ميزانية رابط المسيّرات — المبرمج مرتضى / Programmer Mortada · الحسابات محلية في متصفحك؛ أسئلة صابونة العامة تُرسل لخدمتها",
+kpi:{eirp:"EIRP (dBm)",fspl:"فقد الفضاء الحر FSPL (dB)",prx:"قدرة الاستقبال (dBm)",margin:"الهامش بعد الخبو (dB)",maxr:"المدى الأقصى بهامشك (km)",max0:"المدى النظري صفر هامش (km)",fres:"نصف قطر فريسنل عند العائق (m)",clear:"خلوص فريسنل (%)"},
+verdictGood:m=>`✅ رابط مريح: هامشك بعد الخبو ${m} dB وخلوص فريسنل كافٍ. مع ذلك طِر ضمن مدى الرؤية والقانون، وراقب مؤشر قوة الإشارة فعلياً.`,
+verdictWarn:(m,c)=>`⚠️ رابط حدّي: الهامش بعد الخبو ${m} dB وخلوص فريسنل ${c}%. أي تداخل أو انحراف هوائي قد يقطع الرابط — قصّر المسافة أو ارفع الهوائي أو حسّن الكسب.`,
+verdictBad:(m,c)=>`⛔ لا تعتمد على هذا الرابط بهذه الأرقام: الهامش بعد الخبو ${m} dB وخلوص فريسنل ${c}%. غيّر الإعداد أو المسافة قبل الطيران.`,
+geo:(los,bulge,f1,need,clear)=>`ارتفاع خط النظر عند العائق: <b class="mono">${los} m</b> · انتفاخ الأرض (k=4/3): <b class="mono">${bulge} m</b> · نصف قطر فريسنل الأول هناك: <b class="mono">${f1} m</b> · الخلوص المطلوب 60%: <b class="mono">${need} m</b> تحت خط النظر · خلوصك الفعلي: <b class="mono">${clear} m</b>.`,
+upHead:["التغيير","أثره على المدى","مداك الجديد (km)"],upRows:[["+3 dB (ضعف القدرة أو هوائي أفضل)"],["+6 dB (4× قدرة)"],["+10 dB (هوائي اتجاهي قوي)"],["−6 dB (تردد أعلى بمرتين تقريباً)"]],
+scHead:["الاسم","التردد","المسافة","الهامش بعد الخبو","المدى الأقصى",""],del:"حذف",noSc:"لا سيناريوهات محفوظة بعد — اضبط أرقامك واضغط حفظ.",
+howTxt:"1) اختر إعداداً جاهزاً أو أدخل أرقام جهازك من ورقة البيانات.<br>2) أدخل المسافة المخططة وارتفاعات الهوائي والمسيّرة وأعلى عائق بينهما.<br>3) اقرأ لوحة التحكم: الهامش بعد الخبو وخلوص فريسنل يقرران الحكم.<br>4) جرّب منزلق المسافة وجدول الترقية لتعرف ما الذي يطيل مداك فعلاً.<br>5) احفظ سيناريوهات وقارنها وصدّرها CSV/JSON.",
+evInit:"بدأ المختبر وحُسب الرابط من المدخلات الحالية.",evPreset:n=>"طُبّق الإعداد الجاهز: "+n,evSave:n=>"حُفظ السيناريو: "+n,evDel:n=>"حُذف السيناريو: "+n,evExport:f=>"صُدّر ملف "+f,evCopy:"نُسخ الملخص إلى الحافظة.",evLang:"بُدّلت لغة الواجهة إلى العربية.",
+scPlaceholder:"مثال: فيديو 5.8 بهوائي باتش",sabPh:"اسأل صابونة عن المشروع أو أرقامك…",sabSend:"إرسال",
+sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح لك هذا المختبر وأقرأ أرقام رابطك الحالية من لوحة التحكم. جرّب الأسئلة السريعة أو اسألني أي شي.",
+chips:["ما هذا المشروع؟","اشرح أرقامي الحالية","ما منطقة فريسنل؟","كيف أطيل المدى؟"],
+thinking:"صابونة تفكّر…",unavail:"خدمة صابونة العامة غير متاحة الآن — لكن أسئلة المشروع وأرقامك أجاوبها محلياً فوراً. جرّب سؤالاً عن الرابط أو فريسنل."},
+en:{title:"Drone Link Budget Lab",subtitle:"Compute your control or video link range from your real hardware numbers — TX power, antenna gains, losses and receiver sensitivity — with Fresnel-zone clearance and fade margin, before you fly and lose signal by surprise.",
+credit:"Programmer Mortada · المبرمج مرتضى",langBtn:"العربية",dash:"Dashboard — live link indicators",
+honest:"Honest math: this is a free-space model plus the extra losses you enter. Interference, reflections, weather and real antenna patterns can cut actual range — that is why fade margin matters, and max range is a theoretical ceiling, not a field promise. Obey your country's power/frequency limits and local flight rules.",
+linkIn:"Link inputs",preset:"Starting preset (fully editable)",custom:"Custom — enter your hardware numbers",
+freq:"Frequency (MHz)",txmw:"TX power (mW)",txgain:"TX antenna gain (dBi)",rxgain:"RX antenna gain (dBi)",
+txloss:"TX cable/connector loss (dB)",rxloss:"RX cable/connector loss (dB)",extra:"Extra losses: polarization/body/obstruction (dB)",
+sens:"Receiver sensitivity (dBm)",fade:"Required fade margin (dB)",dist:"Planned distance (km)",distSlide:"Try distance",
+presetNote:"Presets are typical published starting values for well-known systems, not a spec of your unit — replace them with your datasheet and antenna figures.",
+geoIn:"Path geometry & Fresnel",groundH:"Ground antenna height (m)",droneH:"Drone altitude (m)",obstH:"Tallest obstacle height (m)",obstAt:"Obstacle position from ground end (%)",
+chart1:"Link margin vs distance",chart1Note:"Curve and dot show margin before fade; the horizontal line is your required fade margin, and the gap between dot and line is the dashboard margin after fade.",
+chart2:"Budget waterfall (dB)",chart2Note:"Each bar is a real component of your calculation: gains positive, losses negative, ending at received power.",
+upgrade:"What does an upgrade buy?",upgradeNote:"Every +6 dB doubles free-space range. A good directional antenna is usually cheaper and more effective than more power — but it must be aimed.",
+scenarios:"Saved scenarios & comparison",scName:"Scenario name",saveSc:"Save scenario",copySum:"Copy summary",
+scNote:"Scenarios live only in your browser (localStorage) and are never sent to a server.",
+how:"How to use",events:"Event log",
+footer:"Drone Link Budget Lab — Programmer Mortada / المبرمج مرتضى · calculations run in your browser; general Sabouna questions go to her service",
+kpi:{eirp:"EIRP (dBm)",fspl:"Free-space loss FSPL (dB)",prx:"Received power (dBm)",margin:"Margin after fade (dB)",maxr:"Max range at your margin (km)",max0:"Theoretical zero-margin range (km)",fres:"Fresnel radius at obstacle (m)",clear:"Fresnel clearance (%)"},
+verdictGood:m=>`✅ Comfortable link: ${m} dB margin after fade and enough Fresnel clearance. Still fly within sight and the law, and watch the real signal indicator.`,
+verdictWarn:(m,c)=>`⚠️ Marginal link: ${m} dB after fade, ${c}% Fresnel clearance. Interference or antenna misalignment could drop it — shorten distance, raise the antenna, or add gain.`,
+verdictBad:(m,c)=>`⛔ Do not rely on this link with these numbers: ${m} dB after fade, ${c}% Fresnel clearance. Change the setup or distance before flying.`,
+geo:(los,bulge,f1,need,clear)=>`Line-of-sight height at the obstacle: <b class="mono">${los} m</b> · Earth bulge (k=4/3): <b class="mono">${bulge} m</b> · First Fresnel radius there: <b class="mono">${f1} m</b> · Required 60% clearance: <b class="mono">${need} m</b> below LOS · Your actual clearance: <b class="mono">${clear} m</b>.`,
+upHead:["Change","Range effect","Your new range (km)"],upRows:[["+3 dB (double power or better antenna)"],["+6 dB (4× power)"],["+10 dB (strong directional antenna)"],["−6 dB (roughly double the frequency)"]],
+scHead:["Name","Frequency","Distance","Margin after fade","Max range",""],del:"Delete",noSc:"No saved scenarios yet — set your numbers and press Save.",
+howTxt:"1) Pick a preset or enter your hardware numbers from the datasheet.<br>2) Enter planned distance, antenna/drone heights and the tallest obstacle between them.<br>3) Read the dashboard: margin after fade and Fresnel clearance decide the verdict.<br>4) Try the distance slider and upgrade table to see what truly extends your range.<br>5) Save scenarios, compare them, export CSV/JSON.",
+evInit:"Lab started and the link was computed from current inputs.",evPreset:n=>"Preset applied: "+n,evSave:n=>"Scenario saved: "+n,evDel:n=>"Scenario deleted: "+n,evExport:f=>"Exported "+f+" file",evCopy:"Summary copied to clipboard.",evLang:"Interface language switched to English.",
+scPlaceholder:"e.g. 5.8 video with patch antenna",sabPh:"Ask Sabouna about the project or your numbers…",sabSend:"Send",
+sabHello:"Hi! I'm Sabouna AI 🔴 I explain this lab and read your live link numbers from the dashboard. Try a quick question or ask me anything.",
+chips:["What is this project?","Explain my current numbers","What is the Fresnel zone?","How do I extend range?"],
+thinking:"Sabouna is thinking…",unavail:"Sabouna's general service is unavailable right now — but project and numbers questions I answer locally at once. Try asking about the link or Fresnel."}
+};
+const PRESETS={elrs24:{freq:2400,txmw:100,sens:-108},elrs868:{freq:868,txmw:100,sens:-117},fpv58:{freq:5800,txmw:600,sens:-90},tele900:{freq:900,txmw:500,sens:-110},wifi24:{freq:2400,txmw:100,sens:-85}};
+const FIELDS=["freq","txmw","txgain","rxgain","txloss","rxloss","extra","sens","fade","dist","groundH","droneH","obstH","obstAt"];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lastValid={};
+function num(id){const el=$(id),v=parseFloat(el.value);const lo=parseFloat(el.min),hi=parseFloat(el.max);
+  if(!isFinite(v)){el.classList.add("invalid");return lastValid[id]!==undefined?lastValid[id]:(lo||0);}
+  const c=clamp(v,isFinite(lo)?lo:-1e9,isFinite(hi)?hi:1e9);
+  el.classList.toggle("invalid",c!==v);lastValid[id]=c;return c;}
+function compute(){
+  const f=num("freq"),mw=num("txmw"),gt=num("txgain"),gr=num("rxgain"),lt=num("txloss"),lr=num("rxloss"),lx=num("extra"),
+        sens=num("sens"),fade=num("fade"),d=num("dist"),hg=num("groundH"),hd=num("droneH"),ho=num("obstH"),at=num("obstAt")/100;
+  const ptx=10*Math.log10(mw), eirp=ptx+gt-lt;
+  const fspl=32.44+20*Math.log10(f)+20*Math.log10(d);
+  const prx=eirp-fspl+gr-lr-lx;
+  const marginRaw=prx-sens, margin=marginRaw-fade;
+  const rangeAt=m=>Math.pow(10,(eirp+gr-lr-lx-sens-m-32.44-20*Math.log10(f))/20);
+  const maxr=rangeAt(fade), max0=rangeAt(0);
+  const lambda=299792458/(f*1e6), D=d*1000, d1=D*at, d2=D-d1;
+  const fres=Math.sqrt(lambda*d1*d2/(d1+d2));
+  const bulge=d1*d2/(2*(4/3)*6371000);
+  const los=hg+(hd-hg)*at-bulge;
+  const clearM=los-ho, clearPct=fres>0?clearM/fres*100:999;
+  return{f,mw,gt,gr,lt,lr,lx,sens,fade,d,hg,hd,ho,at,ptx,eirp,fspl,prx,marginRaw,margin,maxr,max0,lambda,fres,bulge,los,clearM,clearPct};
+}
+const fmt=(v,n=1)=>{if(!isFinite(v))return "—";const s=v.toFixed(n);return parseFloat(s)===0?(0).toFixed(n):s;};
+const fmtClear=v=>v>999?">999":v<-999?"<-999":fmt(v,0);
+const fmtDist=km=>km<1?fmt(km*1000,0)+" m":fmt(km,km<10?2:1)+" km";
+const fmtRange=km=>km>=10000?km.toExponential(2):km<0.01?km.toExponential(2):fmt(km,2);
+let last=null;
+function logEv(s){const el=$("log");const div=document.createElement("div");
+  div.textContent="• "+new Date().toLocaleTimeString(lang==="ar"?"ar-IQ":"en-GB")+" — "+s;el.prepend(div);
+  while(el.children.length>40)el.lastChild.remove();}
+function render(){
+  const t=T[lang],c=compute();last=c;
+  document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(typeof t[k]==="string")el.textContent=t[k];});
+  document.querySelector('#preset option[value="custom"]').textContent=t.custom;
+  $("langBtn").textContent=t.langBtn;$("saveSc").textContent=t.saveSc;$("copySum").textContent=t.copySum;
+  $("scName").placeholder=t.scPlaceholder;$("sabInput").placeholder=t.sabPh;$("sabSend").textContent=t.sabSend;
+  $("howTxt").innerHTML=t.howTxt;$("distVal").textContent=fmtDist(c.d);
+  if(document.activeElement!==$("distRange"))$("distRange").value=clamp(c.d,0.1,20);
+  const kpis=[["eirp",fmt(c.eirp),clamp((c.eirp+10)/60*100,0,100)],["fspl",fmt(c.fspl),clamp(c.fspl/160*100,0,100)],
+    ["prx",fmt(c.prx),clamp((c.prx+130)/110*100,0,100)],["margin",fmt(c.margin),clamp((c.margin+20)/50*100,0,100)],
+    ["maxr",fmtRange(c.maxr),clamp(Math.log10(c.maxr+1)/2*100,0,100)],["max0",fmtRange(c.max0),clamp(Math.log10(c.max0+1)/2*100,0,100)],
+    ["fres",fmt(c.fres,2),clamp(c.fres/30*100,0,100)],["clear",fmtClear(c.clearPct),clamp(c.clearPct,0,100)]];
+  $("kpis").innerHTML=kpis.map(([k,v,p])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${t.kpi[k]}</div><div class="bar"><i style="width:${p}%"></i></div></div>`).join("");
+  const v=$("verdict");
+  if(c.margin>=10&&c.clearPct>=60){v.className="verdict good";v.textContent=t.verdictGood(fmt(c.margin));}
+  else if(c.margin>=0&&c.clearPct>=40){v.className="verdict warn";v.textContent=t.verdictWarn(fmt(c.margin),fmtClear(c.clearPct));}
+  else{v.className="verdict bad";v.textContent=t.verdictBad(fmt(c.margin),fmtClear(c.clearPct));}
+  $("geoOut").innerHTML=t.geo(fmt(c.los),fmt(c.bulge,2),fmt(c.fres,2),fmt(c.fres*0.6,2),fmt(c.clearM));
+  drawProfile(c);drawMargin(c);drawWater(c);drawUpgrade(c);drawScenarios();
+}
+function drawProfile(c){
+  const W=560,H=250,pad=44,maxH=Math.max(c.hg,c.hd,c.ho,c.los+c.fres,10)*1.15,minH=Math.min(0,c.los-c.fres);
+  const X=fr=>pad+fr*(W-2*pad), Y=h=>H-34-((h-minH)/(maxH-minH))*(H-70);
+  const ox=X(c.at),losY=clamp(Y(c.los),18,H-40);
+  const fresMid=Math.sqrt(c.lambda*(c.d*1000)/4),fPx=(fresMid/(maxH-minH))*(H-70);
+  const mx=(X(0)+X(1))/2,my=(Y(c.hg)+Y(c.hd))/2,ang=Math.atan2(Y(c.hd)-Y(c.hg),X(1)-X(0))*180/Math.PI;
+  $("profile").innerHTML=`
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#164e63" stop-opacity=".55"/><stop offset="1" stop-color="#0b1220" stop-opacity=".2"/></linearGradient></defs>
+  <rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="url(#sky)"/>
+  <ellipse cx="${mx}" cy="${my}" rx="${(W-2*pad)/2}" ry="${Math.max(fPx,4)}" transform="rotate(${ang} ${mx} ${my})" fill="rgba(167,139,250,.14)" stroke="#a78bfa" stroke-dasharray="5 6"/>
+  <line x1="${X(0)}" y1="${Y(c.hg)}" x2="${X(1)}" y2="${Y(c.hd)}" stroke="#22d3ee" stroke-width="2.5" class="sig"/>
+  <line x1="14" y1="${Y(0)}" x2="${W-14}" y2="${Y(0)}" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+  <rect x="${ox-17}" y="${Y(c.ho)}" width="34" height="${Math.max(Y(0)-Y(c.ho),0)}" rx="5" fill="${c.clearPct>=60?"#475569":c.clearPct>=40?"#f59e0b":"#fb7185"}" opacity=".9"/>
+  <g stroke="#f2f6ff" stroke-width="3" stroke-linecap="round"><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(c.hg)}"/><path d="M${X(0)-9} ${Y(c.hg)-8} a13 13 0 0 1 18 0" fill="none" stroke="#22d3ee"/></g>
+  <g class="droneBob"><g transform="translate(${X(1)},${Y(c.hd)})"><rect x="-15" y="-6" width="30" height="12" rx="6" fill="#f2f6ff"/><circle cx="-20" cy="-10" r="8" fill="none" stroke="#22d3ee" stroke-width="3"/><circle cx="20" cy="-10" r="8" fill="none" stroke="#22d3ee" stroke-width="3"/><circle cx="0" cy="0" r="4" fill="#ef4444"/></g></g>
+  <circle cx="${ox}" cy="${losY}" r="4.5" fill="#fbbf24"/>
+  <text x="${clamp(ox,70,W-70)}" y="${Math.max(losY-12,14)}" fill="#fbbf24" font-size="12" text-anchor="middle" font-weight="700">F₁ ${fmt(c.fres,1)} m · ${fmtClear(c.clearPct)}%</text>
+  <text x="${X(0)}" y="${H-12}" fill="#9fb0cc" font-size="12" text-anchor="middle">${fmt(c.hg,0)} m</text>
+  <text x="${X(1)}" y="${H-12}" fill="#9fb0cc" font-size="12" text-anchor="middle">${fmtDist(c.d)} · ${fmt(c.hd,0)} m</text>`;
+}
+function axes(ctx,W,H){ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(46,12);ctx.lineTo(46,H-34);ctx.lineTo(W-14,H-34);ctx.stroke();}
+function drawMargin(c){
+  const cv=$("chartMargin"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);axes(ctx,W,H);
+  const dMin=Math.min(0.05,c.d*0.8),dMax=Math.max(c.max0*1.25,c.d*1.6,1);
+  const mAt=d=>c.eirp-(32.44+20*Math.log10(c.f)+20*Math.log10(d))+c.gr-c.lr-c.lx-c.sens;
+  let lo=Math.min(mAt(dMax),c.fade)-6,hi=Math.max(mAt(dMin),c.fade)+6;
+  const X=d=>46+(Math.log10(d/dMin)/Math.log10(dMax/dMin))*(W-70), Y=m=>12+(hi-m)/(hi-lo)*(H-52);
+  ctx.strokeStyle="#fbbf24";ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(46,Y(c.fade));ctx.lineTo(W-14,Y(c.fade));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#fbbf24";ctx.font="13px system-ui";ctx.fillText(c.fade+" dB",W-70,Y(c.fade)-6);
+  const grad=ctx.createLinearGradient(46,0,W,0);grad.addColorStop(0,"#22d3ee");grad.addColorStop(1,"#a78bfa");
+  ctx.strokeStyle=grad;ctx.lineWidth=3.5;ctx.beginPath();
+  for(let i=0;i<=90;i++){const d=dMin*Math.pow(dMax/dMin,i/90);const x=X(d),y=Y(mAt(d));i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  ctx.stroke();
+  ctx.fillStyle="#34d399";ctx.beginPath();ctx.arc(X(c.d),Y(c.marginRaw),7,0,7);ctx.fill();
+  ctx.fillStyle="#f2f6ff";ctx.font="700 14px system-ui";ctx.fillText(fmt(c.marginRaw)+" dB @ "+fmtDist(c.d),clamp(X(c.d)-52,50,W-170),Math.max(Y(c.marginRaw)-14,18));
+  ctx.fillStyle="#9fb0cc";ctx.font="12px system-ui";
+  [0.1,0.5,1,2,5,10,20,50].filter(d=>d<=dMax).forEach(d=>ctx.fillText(d+"",X(d)-7,H-16));
+  ctx.fillText("km →",W-52,H-16);
+}
+function drawWater(c){
+  const cv=$("chartWater"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const t=T[lang];
+  const items=lang==="ar"
+    ?[["قدرة TX",c.ptx],["كسب TX",c.gt],["خسارة TX",-c.lt],["FSPL",-c.fspl],["كسب RX",c.gr],["خسائر أخرى",-(c.lr+c.lx)],["P RX",c.prx]]
+    :[["TX power",c.ptx],["TX gain",c.gt],["TX loss",-c.lt],["FSPL",-c.fspl],["RX gain",c.gr],["Other loss",-(c.lr+c.lx)],["P RX",c.prx]];
+  let run=0;const vals=items.map(([n,v],i)=>{if(i===items.length-1)return{n,from:0,to:v,total:true};const from=run;run+=v;return{n,from,to:run};});
+  const lo=Math.min(0,...vals.flatMap(v=>[v.from,v.to]))-8,hi=Math.max(0,...vals.flatMap(v=>[v.from,v.to]))+8;
+  const Y=v=>14+(hi-v)/(hi-lo)*(H-64), bw=(W-70)/vals.length;
+  ctx.strokeStyle="rgba(255,255,255,.3)";ctx.beginPath();ctx.moveTo(40,Y(0));ctx.lineTo(W-14,Y(0));ctx.stroke();
+  vals.forEach((v,i)=>{const x=46+i*bw+5,y1=Y(Math.max(v.from,v.to)),y2=Y(Math.min(v.from,v.to));
+    ctx.fillStyle=v.total?"#34d399":(v.to>=v.from?"#22d3ee":"#fb7185");
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y1,bw-12,Math.max(y2-y1,3),6);else ctx.rect(x,y1,bw-12,Math.max(y2-y1,3));ctx.fill();
+    ctx.fillStyle="#f2f6ff";ctx.font="700 12px system-ui";ctx.textAlign="center";
+    ctx.fillText(fmt(v.total?v.to:v.to-v.from),x+(bw-12)/2,y1-5);
+    ctx.fillStyle="#9fb0cc";ctx.font="11px system-ui";ctx.fillText(v.n,x+(bw-12)/2,H-14);});
+  ctx.textAlign="start";
+}
+function drawUpgrade(c){
+  const t=T[lang],deltas=[3,6,10,-6];
+  $("upgradeTbl").innerHTML="<tr>"+t.upHead.map(h=>`<th>${h}</th>`).join("")+"</tr>"+
+    deltas.map((db,i)=>{const f=Math.pow(10,db/20);return `<tr><td>${t.upRows[i][0]}</td><td class="mono">×${fmt(f,2)}</td><td class="mono">${fmtRange(c.maxr*f)}</td></tr>`;}).join("");
+}
+function scenarios(){try{const v=JSON.parse(localStorage.getItem("dlb-scenarios")||"[]");
+  if(!Array.isArray(v))return[];
+  return v.filter(x=>x&&typeof x==="object").map(x=>({name:String(x.name||""),freq:+x.freq||0,dist:+x.dist||0,margin:+x.margin||0,maxr:+x.maxr||0,prx:+x.prx||0,clearPct:+x.clearPct||0,savedAt:String(x.savedAt||"")}));}catch(e){return[];}}
+function storeScenarios(l){try{localStorage.setItem("dlb-scenarios",JSON.stringify(l));return true;}catch(e){return false;}}
+function drawScenarios(){
+  const t=T[lang],list=scenarios();
+  if(!list.length){$("scTbl").innerHTML=`<tr><td class="mut">${t.noSc}</td></tr>`;return;}
+  $("scTbl").innerHTML="<tr>"+t.scHead.map(h=>`<th>${h}</th>`).join("")+"</tr>"+list.map((s,i)=>
+    `<tr><td>${escapeHtml(s.name)}</td><td class="mono">${fmt(s.freq,0)} MHz</td><td class="mono">${fmtDist(s.dist)}</td><td class="mono">${fmt(s.margin)} dB</td><td class="mono">${fmtRange(s.maxr)} km</td><td><button class="btn ghost" data-del="${i}" type="button">${t.del}</button></td></tr>`).join("");
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const l=scenarios();const[rm]=l.splice(+b.dataset.del,1);
+    storeScenarios(l);logEv(T[lang].evDel(rm?rm.name:""));render();});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function summaryObj(){const c=last;return{project:"Drone Link Budget Lab",by:"Programmer Mortada / المبرمج مرتضى",
+  inputs:{frequencyMHz:c.f,txPowerMw:c.mw,txGainDbi:c.gt,rxGainDbi:c.gr,txLossDb:c.lt,rxLossDb:c.lr,extraLossDb:c.lx,sensitivityDbm:c.sens,fadeMarginDb:c.fade,distanceKm:c.d,groundAntennaM:c.hg,droneAltitudeM:c.hd,obstacleM:c.ho,obstacleAtPercent:c.at*100},
+  results:{eirpDbm:+fmt(c.eirp,2),fsplDb:+fmt(c.fspl,2),receivedPowerDbm:+fmt(c.prx,2),marginAfterFadeDb:+fmt(c.margin,2),maxRangeKm:+fmt(c.maxr,3),zeroMarginRangeKm:+fmt(c.max0,3),fresnelRadiusM:+fmt(c.fres,2),fresnelClearancePercent:+fmt(c.clearPct,1)},
+  disclaimer:"Free-space theoretical estimate, not a guaranteed field range. Obey local power/frequency and flight rules. / تقدير نظري للفضاء الحر، ليس مدى ميدانياً مضموناً. التزم بحدود القدرة والتردد وقواعد الطيران المحلية.",scenarios:scenarios()};}
+FIELDS.forEach(id=>{$(id).addEventListener("input",()=>{if(["freq","txmw","sens"].includes(id))$("preset").value="custom";render();});
+  $(id).addEventListener("change",()=>{$(id).value=num(id);$(id).classList.remove("invalid");render();});});
+$("distRange").addEventListener("input",e=>{$("dist").value=e.target.value;render();});
+$("preset").addEventListener("change",e=>{const p=PRESETS[e.target.value];if(!p)return;
+  $("freq").value=p.freq;$("txmw").value=p.txmw;$("sens").value=p.sens;
+  logEv(T[lang].evPreset(e.target.selectedOptions[0].textContent));render();});
+$("saveSc").onclick=()=>{const c=last,name=$("scName").value.trim()||(c.f+" MHz · "+fmt(c.d,1)+" km");
+  const l=scenarios();l.push({name,freq:c.f,dist:c.d,margin:+fmt(c.margin,2),maxr:+fmt(c.maxr,3),prx:+fmt(c.prx,2),clearPct:+fmt(c.clearPct,1),savedAt:new Date().toISOString()});
+  if(!storeScenarios(l)){logEv(lang==="ar"?"تعذّر الحفظ: تخزين المتصفح غير متاح.":"Save failed: browser storage unavailable.");return;}$("scName").value="";logEv(T[lang].evSave(name));render();};
+$("exportCsv").onclick=()=>{const s=summaryObj();const rows=[["section","key","value"]];
+  Object.entries(s.inputs).forEach(([k,v])=>rows.push(["input",k,v]));Object.entries(s.results).forEach(([k,v])=>rows.push(["result",k,v]));
+  s.scenarios.forEach((x,i)=>Object.entries(x).forEach(([k,v])=>rows.push(["scenario"+(i+1),k,v])));
+  rows.push(["note","disclaimer",s.disclaimer]);
+  const cell=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
+  download("drone-link-budget.csv","\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\n"),"text/csv;charset=utf-8");logEv(T[lang].evExport("CSV"));};
+$("exportJson").onclick=()=>{download("drone-link-budget.json",JSON.stringify(summaryObj(),null,2),"application/json");logEv(T[lang].evExport("JSON"));};
+$("copySum").onclick=async()=>{const s=summaryObj();
+  const txt=(lang==="ar"?"مختبر ميزانية رابط المسيّرات — المبرمج مرتضى":"Drone Link Budget Lab — Programmer Mortada")+`\n${s.inputs.frequencyMHz} MHz · ${s.inputs.distanceKm} km · EIRP ${s.results.eirpDbm} dBm · FSPL ${s.results.fsplDb} dB · RX ${s.results.receivedPowerDbm} dBm · margin after fade ${s.results.marginAfterFadeDb} dB · theoretical max range ${s.results.maxRangeKm} km · Fresnel clearance ${s.results.fresnelClearancePercent}%\n`+s.disclaimer;
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true;}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove();}
+  logEv(ok?T[lang].evCopy:(lang==="ar"?"تعذّر النسخ إلى الحافظة.":"Copy to clipboard failed."));};
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("dlb-lang",lang);}catch(e){}
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";render();logEv(T[lang].evLang);buildChips();};
+/* Sabouna AI */
+const sabHistory=[];let sabGreeted=false,sabBusy=false;
+function sabAdd(txt,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=txt;$("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d;}
+function localAnswer(q){
+  const c=last,s=q.toLowerCase(),ar=lang==="ar";
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  if(has("ما هذا","شنو هذا","المشروع","what is this","project","about"))
+    return ar?"هذا مختبر ميزانية رابط المسيّرات من المبرمج مرتضى: يدخل أرقام جهازك الحقيقية (قدرة، كسب هوائيات، خسائر، حساسية) ويحسب فقد الفضاء الحر FSPL وقدرة الاستقبال والهامش بعد الخبو والمدى الأقصى وخلوص منطقة فريسنل — حتى تعرف قبل الطيران إن كان رابط التحكم أو الفيديو سيصمد للمسافة المخططة."
+             :"This is the Drone Link Budget Lab by Programmer Mortada: enter your real hardware numbers (power, antenna gains, losses, sensitivity) and it computes free-space loss, received power, margin after fade, max range and Fresnel clearance — so you know before flying whether the control or video link will hold at your planned distance.";
+  if(has("أطيل","اطيل","أزيد","ازيد","extend","improve","upgrade","ترقية","هوائي","antenna"))
+    return ar?`كل +6 dB تضاعف مدى الفضاء الحر. مداك الحالي بهامشك ${fmt(c.maxr,2)} km؛ +3 dB يجعله ${fmt(c.maxr*Math.pow(10,3/20),2)} km و+6 dB يجعله ${fmt(c.maxr*Math.pow(10,6/20),2)} km. هوائي استقبال اتجاهي (باتش/هيليكال) غالباً أفضل من رفع القدرة، وتقليل خسائر الكابل والاستقطاب مكسب مجاني. التردد الأقل يخسر أقل: الانتقال من 5.8 GHz إلى 2.4 GHz يوفر نحو 7.7 dB.`
+             :`Every +6 dB doubles free-space range. Your current range at your margin is ${fmt(c.maxr,2)} km; +3 dB makes ${fmt(c.maxr*Math.pow(10,3/20),2)} km and +6 dB makes ${fmt(c.maxr*Math.pow(10,6/20),2)} km. A directional receive antenna (patch/helical) usually beats more power, and cutting cable/polarization loss is free gain. Lower frequency loses less: 5.8 GHz to 2.4 GHz saves about 7.7 dB.`;
+  if(has("أرقامي","ارقامي","حالية","نتيجة","هامش","مدى","numbers","current","margin","range","result"))
+    return ar?`أرقامك الحية: التردد ${c.f} MHz، المسافة ${fmt(c.d,1)} km، EIRP ${fmt(c.eirp)} dBm، FSPL ${fmt(c.fspl)} dB، قدرة الاستقبال ${fmt(c.prx)} dBm مقابل حساسية ${c.sens} dBm، الهامش بعد خبو ${c.fade} dB هو ${fmt(c.margin)} dB، والمدى الأقصى بهذا الهامش ${fmt(c.maxr,2)} km، وخلوص فريسنل ${fmtClear(c.clearPct)}%. ${c.margin>=10&&c.clearPct>=60?"الحكم: رابط مريح.":c.margin>=0&&c.clearPct>=40?"الحكم: رابط حدّي — حسّن قبل الطيران.":"الحكم: لا تعتمد عليه بهذه الأرقام."}`
+             :`Your live numbers: ${c.f} MHz at ${fmt(c.d,1)} km, EIRP ${fmt(c.eirp)} dBm, FSPL ${fmt(c.fspl)} dB, received ${fmt(c.prx)} dBm vs ${c.sens} dBm sensitivity, margin after ${c.fade} dB fade is ${fmt(c.margin)} dB, max range at that margin ${fmt(c.maxr,2)} km, Fresnel clearance ${fmtClear(c.clearPct)}%. ${c.margin>=10&&c.clearPct>=60?"Verdict: comfortable.":c.margin>=0&&c.clearPct>=40?"Verdict: marginal — improve before flying.":"Verdict: do not rely on it with these numbers."}`;
+  if(has("فريسنل","fresnel"))
+    return ar?`منطقة فريسنل الأولى إهليج حول خط النظر تمرّ عبره معظم طاقة الإشارة؛ رؤية المسيّرة لا تكفي. القاعدة: أبقِ 60% منها خالياً من الأرض والعوائق. عند عائقك الحالي نصف قطرها ${fmt(c.fres,2)} m وخلوصك ${fmtClear(c.clearPct)}% (${fmt(c.clearM)} m تحت خط النظر). رفع هوائي الأرض أو المسيّرة يزيد الخلوص.`
+             :`The first Fresnel zone is an ellipsoid around the line of sight carrying most signal energy; merely seeing the drone is not enough. Keep 60% of it clear of ground and obstacles. At your obstacle its radius is ${fmt(c.fres,2)} m and your clearance is ${fmtClear(c.clearPct)}% (${fmt(c.clearM)} m below LOS). Raising the ground antenna or the drone improves it.`;
+  if(has("fspl","فضاء حر","free space","معادلة","formula"))
+    return ar?`FSPL = 32.44 + 20·log₁₀(التردد MHz) + 20·log₁₀(المسافة km). عندك: 32.44 + 20·log₁₀(${c.f}) + 20·log₁₀(${fmt(c.d,1)}) = ${fmt(c.fspl)} dB. مضاعفة المسافة أو التردد تضيف 6 dB خسارة.`
+             :`FSPL = 32.44 + 20·log₁₀(frequency MHz) + 20·log₁₀(distance km). Yours: 32.44 + 20·log₁₀(${c.f}) + 20·log₁₀(${fmt(c.d,1)}) = ${fmt(c.fspl)} dB. Doubling distance or frequency adds 6 dB of loss.`;
+  if(has("استخدم","استخدام","كيف","how to use","use"))
+    return ar?"اختر إعداداً جاهزاً أو أدخل أرقام جهازك، ثم المسافة والارتفاعات وأعلى عائق. اقرأ الهامش بعد الخبو وخلوص فريسنل في لوحة التحكم، جرّب منزلق المسافة، واحفظ سيناريوهات للمقارنة والتصدير."
+             :"Pick a preset or enter your hardware numbers, then distance, heights and the tallest obstacle. Read margin after fade and Fresnel clearance on the dashboard, try the distance slider, and save scenarios to compare and export.";
+  if(has("من صنع","من طور","المبرمج","who made","developer","author"))
+    return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى (Programmer Mortada)، وأنا صابونة AI مساعدته داخل المشروع."
+             :"I and this project were made by Programmer Mortada (المبرمج مرتضى); I am Sabouna AI, his assistant inside the project.";
+  if(has("اسمك","من أنت","من انت","your name","who are you"))
+    return ar?"أنا صابونة AI 🔴 مساعد المبرمج مرتضى داخل هذا المشروع."
+             :"I am Sabouna AI 🔴, Programmer Mortada's assistant inside this project.";
+  return null;
+}
+async function sabAsk(q){
+  sabAdd(q,true);
+  const local=localAnswer(q);
+  if(local){sabAdd(local,false);return;}
+  if(sabBusy)return; sabBusy=true;
+  const wait=sabAdd(T[lang].thinking,false);
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);
+    const r=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:"drone-link-budget-lab",lang,history:sabHistory.slice(-10)})}).finally(()=>clearTimeout(timer));
+    const data=await r.json().catch(()=>({}));
+    wait.textContent=(r.ok&&data.reply)?data.reply:(data.error||T[lang].unavail);
+    if(r.ok&&data.reply)sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});
+  }catch(e){wait.textContent=T[lang].unavail;}finally{sabBusy=false;}
+  $("sabMsgs").scrollTop=1e9;
+}
+function buildChips(){$("sabChips").innerHTML="";T[lang].chips.forEach(ch=>{const b=document.createElement("button");
+  b.type="button";b.className="chip";b.textContent=ch;b.onclick=()=>sabAsk(ch);$("sabChips").appendChild(b);});}
+function sabToggle(open){const p=$("sabPanel");p.hidden=!open;$("sabBtn").setAttribute("aria-expanded",String(open));
+  if(open){p.classList.add("open");if(!sabGreeted){sabGreeted=true;sabAdd(T[lang].sabHello,false);}buildChips();$("sabInput").focus();}
+  else $("sabBtn").focus();}
+$("sabBtn").onclick=()=>sabToggle($("sabPanel").hidden);
+$("sabClose").onclick=()=>sabToggle(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sabPanel").hidden)sabToggle(false);});
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value.trim();if(!v)return;$("sabInput").value="";sabAsk(v);});
+let eyeRaf=false,eyeEv=null;
+document.addEventListener("pointermove",e=>{eyeEv=e;if(eyeRaf)return;eyeRaf=true;
+  requestAnimationFrame(()=>{eyeRaf=false;const b=$("sabBtn").getBoundingClientRect();
+  const dx=eyeEv.clientX-(b.left+b.width/2),dy=eyeEv.clientY-(b.top+b.height/2),m=Math.hypot(dx,dy)||1;
+  document.querySelectorAll(".pupil").forEach(p=>p.style.transform=`translate(${dx/m*3}px,${dy/m*3.5}px)`);});},{passive:true});
+document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+render();logEv(T[lang].evInit);
+</script>
+</body>
+</html>
