@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open-22d3ee?style=for-the-badge)](https://murtaza-omr.github.io/drone-link-budget-lab/)
 [![Stars](https://img.shields.io/github/stars/Murtaza-omr/drone-link-budget-lab?style=for-the-badge&color=yellow)](https://github.com/Murtaza-omr/drone-link-budget-lab)
 
-**المبرمج مرتضى · Programmer Mortada**
+**المطور مرتضى · Developer Mortada**
 
 ## بالعربي
 حاسبة هندسية حقيقية لمدى رابط التحكم أو الفيديو للمسيّرات من أرقام جهازك الفعلية: قدرة الإرسال وكسب الهوائيات وخسائر الكابلات والاستقطاب وحساسية المستقبِل وهامش الخبو. تحسب فقد الفضاء الحر FSPL وEIRP وقدرة الاستقبال والهامش والمدى الأقصى، مع هندسة مسار كاملة: منطقة فريسنل الأولى عند العائق وانتفاخ الأرض (k=4/3) وخلوص 60% المطلوب وحكم Go/No-Go صريح. لوحة تحكم بارزة بـ8 مؤشرات حية، رسم هامش مقابل مسافة، شلال ميزانية، جدول أثر الترقية (+6dB تضاعف المدى)، حفظ سيناريوهات ومقارنتها وتصدير CSV/JSON — كلها محلياً في المتصفح، ثنائية اللغة عربي RTL / إنجليزي، مع مساعد صابونة AI.
@@ -30,6 +30,6 @@ A real engineering calculator for drone control/video link range from your actua
 5. Try the distance slider and upgrade table; save, compare and export scenarios.
 
 ## بحث | Search
-drone link budget calculator, FPV range calculator, Fresnel zone, FSPL, EIRP, fade margin, ELRS range, drone telemetry, Arabic RTL, حاسبة مدى المسيّرة، ميزانية الرابط، منطقة فريسنل، هندسة طائرات مسيّرة، صابونة AI، المبرمج مرتضى، Programmer Mortada
+drone link budget calculator, FPV range calculator, Fresnel zone, FSPL, EIRP, fade margin, ELRS range, drone telemetry, Arabic RTL, حاسبة مدى المسيّرة، ميزانية الرابط، منطقة فريسنل، هندسة طائرات مسيّرة، صابونة AI، المطور مرتضى، Developer Mortada
 
-**الاعتماد | Credit:** المبرمج مرتضى / Programmer Mortada
+**الاعتماد | Credit:** المطور مرتضى / Developer Mortada

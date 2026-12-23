@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مختبر ميزانية رابط المسيّرات | Drone Link Budget Lab — المبرمج مرتضى</title>
-<meta name="description" content="حاسبة هندسية حقيقية لمدى رابط التحكم والفيديو للمسيّرات: FSPL وEIRP وهامش الخبو ومنطقة فريسنل وخلوص العوائق. Real drone RF link-budget, Fresnel zone and range planner by Programmer Mortada.">
+<title>مختبر ميزانية رابط المسيّرات | Drone Link Budget Lab — المطور مرتضى</title>
+<meta name="description" content="حاسبة هندسية حقيقية لمدى رابط التحكم والفيديو للمسيّرات: FSPL وEIRP وهامش الخبو ومنطقة فريسنل وخلوص العوائق. Real drone RF link-budget, Fresnel zone and range planner by Developer Mortada.">
 <style>
 :root{--bg:#070b16;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#f2f6ff;--mut:#9fb0cc;--acc:#22d3ee;--acc2:#a78bfa;--good:#34d399;--warn:#fbbf24;--bad:#fb7185;--red:#ef4444}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#164e63 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#4c1d95 0,transparent 55%),var(--bg);color:var(--txt);min-height:100vh}
@@ -196,7 +196,7 @@ const $=id=>document.getElementById(id);
 let lang="ar";try{lang=localStorage.getItem("dlb-lang")==="en"?"en":"ar";}catch(e){}
 const T={
 ar:{title:"مختبر ميزانية رابط المسيّرات",subtitle:"احسب مدى رابط التحكم أو الفيديو من أرقام جهازك الحقيقية: قدرة الإرسال وكسب الهوائيات والخسائر وحساسية المستقبِل — مع منطقة فريسنل وخلوص العوائق وهامش الخبو، قبل ما تطير وتتفاجأ بانقطاع الإشارة.",
-credit:"المبرمج مرتضى · Programmer Mortada",langBtn:"English",dash:"لوحة التحكم — مؤشرات الرابط الحية",
+credit:"المطور مرتضى · Developer Mortada",langBtn:"English",dash:"لوحة التحكم — مؤشرات الرابط الحية",
 honest:"صدق الحساب: هذا نموذج فضاء حر (Free-Space) مع خسائر إضافية تدخلها أنت. التداخل والانعكاسات والطقس وأنماط الهوائي الحقيقية قد تقلل المدى الفعلي — لذلك هامش الخبو ضروري، والرقم الأقصى حدّ نظري لا وعد ميداني. التزم بحدود القدرة والتردد القانونية في بلدك وبقواعد الطيران المحلية.",
 linkIn:"مدخلات الرابط",preset:"إعداد جاهز كنقطة بداية (قابل للتعديل)",custom:"مخصص — أدخل أرقام جهازك",
 freq:"التردد (MHz)",txmw:"قدرة الإرسال (mW)",txgain:"كسب هوائي الإرسال (dBi)",rxgain:"كسب هوائي الاستقبال (dBi)",
@@ -210,7 +210,7 @@ upgrade:"ماذا تشتري الترقية؟",upgradeNote:"كل +6 dB تضاع�
 scenarios:"سيناريوهات محفوظة ومقارنة",scName:"اسم السيناريو",saveSc:"حفظ السيناريو",copySum:"نسخ ملخص",
 scNote:"تُحفظ السيناريوهات في متصفحك فقط (localStorage) ولا تُرسل لأي خادم.",
 how:"طريقة الاستخدام",events:"سجل الأحداث",
-footer:"مختبر ميزانية رابط المسيّرات — المبرمج مرتضى / Programmer Mortada · الحسابات محلية في متصفحك؛ أسئلة صابونة العامة تُرسل لخدمتها",
+footer:"مختبر ميزانية رابط المسيّرات — المطور مرتضى / Developer Mortada · الحسابات محلية في متصفحك؛ أسئلة صابونة العامة تُرسل لخدمتها",
 kpi:{eirp:"EIRP (dBm)",fspl:"فقد الفضاء الحر FSPL (dB)",prx:"قدرة الاستقبال (dBm)",margin:"الهامش بعد الخبو (dB)",maxr:"المدى الأقصى بهامشك (km)",max0:"المدى النظري صفر هامش (km)",fres:"نصف قطر فريسنل عند العائق (m)",clear:"خلوص فريسنل (%)"},
 verdictGood:m=>`✅ رابط مريح: هامشك بعد الخبو ${m} dB وخلوص فريسنل كافٍ. مع ذلك طِر ضمن مدى الرؤية والقانون، وراقب مؤشر قوة الإشارة فعلياً.`,
 verdictWarn:(m,c)=>`⚠️ رابط حدّي: الهامش بعد الخبو ${m} dB وخلوص فريسنل ${c}%. أي تداخل أو انحراف هوائي قد يقطع الرابط — قصّر المسافة أو ارفع الهوائي أو حسّن الكسب.`,
@@ -225,7 +225,7 @@ sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح لك هذا المخ�
 chips:["ما هذا المشروع؟","اشرح أرقامي الحالية","ما منطقة فريسنل؟","كيف أطيل المدى؟"],
 thinking:"صابونة تفكّر…",unavail:"خدمة صابونة العامة غير متاحة الآن — لكن أسئلة المشروع وأرقامك أجاوبها محلياً فوراً. جرّب سؤالاً عن الرابط أو فريسنل."},
 en:{title:"Drone Link Budget Lab",subtitle:"Compute your control or video link range from your real hardware numbers — TX power, antenna gains, losses and receiver sensitivity — with Fresnel-zone clearance and fade margin, before you fly and lose signal by surprise.",
-credit:"Programmer Mortada · المبرمج مرتضى",langBtn:"العربية",dash:"Dashboard — live link indicators",
+credit:"Developer Mortada · المطور مرتضى",langBtn:"العربية",dash:"Dashboard — live link indicators",
 honest:"Honest math: this is a free-space model plus the extra losses you enter. Interference, reflections, weather and real antenna patterns can cut actual range — that is why fade margin matters, and max range is a theoretical ceiling, not a field promise. Obey your country's power/frequency limits and local flight rules.",
 linkIn:"Link inputs",preset:"Starting preset (fully editable)",custom:"Custom — enter your hardware numbers",
 freq:"Frequency (MHz)",txmw:"TX power (mW)",txgain:"TX antenna gain (dBi)",rxgain:"RX antenna gain (dBi)",
@@ -239,7 +239,7 @@ upgrade:"What does an upgrade buy?",upgradeNote:"Every +6 dB doubles free-space 
 scenarios:"Saved scenarios & comparison",scName:"Scenario name",saveSc:"Save scenario",copySum:"Copy summary",
 scNote:"Scenarios live only in your browser (localStorage) and are never sent to a server.",
 how:"How to use",events:"Event log",
-footer:"Drone Link Budget Lab — Programmer Mortada / المبرمج مرتضى · calculations run in your browser; general Sabouna questions go to her service",
+footer:"Drone Link Budget Lab — Developer Mortada / المطور مرتضى · calculations run in your browser; general Sabouna questions go to her service",
 kpi:{eirp:"EIRP (dBm)",fspl:"Free-space loss FSPL (dB)",prx:"Received power (dBm)",margin:"Margin after fade (dB)",maxr:"Max range at your margin (km)",max0:"Theoretical zero-margin range (km)",fres:"Fresnel radius at obstacle (m)",clear:"Fresnel clearance (%)"},
 verdictGood:m=>`✅ Comfortable link: ${m} dB margin after fade and enough Fresnel clearance. Still fly within sight and the law, and watch the real signal indicator.`,
 verdictWarn:(m,c)=>`⚠️ Marginal link: ${m} dB after fade, ${c}% Fresnel clearance. Interference or antenna misalignment could drop it — shorten distance, raise the antenna, or add gain.`,
@@ -382,7 +382,7 @@ function drawScenarios(){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
-function summaryObj(){const c=last;return{project:"Drone Link Budget Lab",by:"Programmer Mortada / المبرمج مرتضى",
+function summaryObj(){const c=last;return{project:"Drone Link Budget Lab",by:"Developer Mortada / المطور مرتضى",
   inputs:{frequencyMHz:c.f,txPowerMw:c.mw,txGainDbi:c.gt,rxGainDbi:c.gr,txLossDb:c.lt,rxLossDb:c.lr,extraLossDb:c.lx,sensitivityDbm:c.sens,fadeMarginDb:c.fade,distanceKm:c.d,groundAntennaM:c.hg,droneAltitudeM:c.hd,obstacleM:c.ho,obstacleAtPercent:c.at*100},
   results:{eirpDbm:+fmt(c.eirp,2),fsplDb:+fmt(c.fspl,2),receivedPowerDbm:+fmt(c.prx,2),marginAfterFadeDb:+fmt(c.margin,2),maxRangeKm:+fmt(c.maxr,3),zeroMarginRangeKm:+fmt(c.max0,3),fresnelRadiusM:+fmt(c.fres,2),fresnelClearancePercent:+fmt(c.clearPct,1)},
   disclaimer:"Free-space theoretical estimate, not a guaranteed field range. Obey local power/frequency and flight rules. / تقدير نظري للفضاء الحر، ليس مدى ميدانياً مضموناً. التزم بحدود القدرة والتردد وقواعد الطيران المحلية.",scenarios:scenarios()};}
@@ -403,7 +403,7 @@ $("exportCsv").onclick=()=>{const s=summaryObj();const rows=[["section","key","v
   download("drone-link-budget.csv","\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\n"),"text/csv;charset=utf-8");logEv(T[lang].evExport("CSV"));};
 $("exportJson").onclick=()=>{download("drone-link-budget.json",JSON.stringify(summaryObj(),null,2),"application/json");logEv(T[lang].evExport("JSON"));};
 $("copySum").onclick=async()=>{const s=summaryObj();
-  const txt=(lang==="ar"?"مختبر ميزانية رابط المسيّرات — المبرمج مرتضى":"Drone Link Budget Lab — Programmer Mortada")+`\n${s.inputs.frequencyMHz} MHz · ${s.inputs.distanceKm} km · EIRP ${s.results.eirpDbm} dBm · FSPL ${s.results.fsplDb} dB · RX ${s.results.receivedPowerDbm} dBm · margin after fade ${s.results.marginAfterFadeDb} dB · theoretical max range ${s.results.maxRangeKm} km · Fresnel clearance ${s.results.fresnelClearancePercent}%\n`+s.disclaimer;
+  const txt=(lang==="ar"?"مختبر ميزانية رابط المسيّرات — المطور مرتضى":"Drone Link Budget Lab — Developer Mortada")+`\n${s.inputs.frequencyMHz} MHz · ${s.inputs.distanceKm} km · EIRP ${s.results.eirpDbm} dBm · FSPL ${s.results.fsplDb} dB · RX ${s.results.receivedPowerDbm} dBm · margin after fade ${s.results.marginAfterFadeDb} dB · theoretical max range ${s.results.maxRangeKm} km · Fresnel clearance ${s.results.fresnelClearancePercent}%\n`+s.disclaimer;
   let ok=false;
   try{await navigator.clipboard.writeText(txt);ok=true;}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove();}
   logEv(ok?T[lang].evCopy:(lang==="ar"?"تعذّر النسخ إلى الحافظة.":"Copy to clipboard failed."));};
@@ -416,8 +416,8 @@ function localAnswer(q){
   const c=last,s=q.toLowerCase(),ar=lang==="ar";
   const has=(...ws)=>ws.some(w=>s.includes(w));
   if(has("ما هذا","شنو هذا","المشروع","what is this","project","about"))
-    return ar?"هذا مختبر ميزانية رابط المسيّرات من المبرمج مرتضى: يدخل أرقام جهازك الحقيقية (قدرة، كسب هوائيات، خسائر، حساسية) ويحسب فقد الفضاء الحر FSPL وقدرة الاستقبال والهامش بعد الخبو والمدى الأقصى وخلوص منطقة فريسنل — حتى تعرف قبل الطيران إن كان رابط التحكم أو الفيديو سيصمد للمسافة المخططة."
-             :"This is the Drone Link Budget Lab by Programmer Mortada: enter your real hardware numbers (power, antenna gains, losses, sensitivity) and it computes free-space loss, received power, margin after fade, max range and Fresnel clearance — so you know before flying whether the control or video link will hold at your planned distance.";
+    return ar?"هذا مختبر ميزانية رابط المسيّرات من المطور مرتضى: يدخل أرقام جهازك الحقيقية (قدرة، كسب هوائيات، خسائر، حساسية) ويحسب فقد الفضاء الحر FSPL وقدرة الاستقبال والهامش بعد الخبو والمدى الأقصى وخلوص منطقة فريسنل — حتى تعرف قبل الطيران إن كان رابط التحكم أو الفيديو سيصمد للمسافة المخططة."
+             :"This is the Drone Link Budget Lab by Developer Mortada: enter your real hardware numbers (power, antenna gains, losses, sensitivity) and it computes free-space loss, received power, margin after fade, max range and Fresnel clearance — so you know before flying whether the control or video link will hold at your planned distance.";
   if(has("أطيل","اطيل","أزيد","ازيد","extend","improve","upgrade","ترقية","هوائي","antenna"))
     return ar?`كل +6 dB تضاعف مدى الفضاء الحر. مداك الحالي بهامشك ${fmt(c.maxr,2)} km؛ +3 dB يجعله ${fmt(c.maxr*Math.pow(10,3/20),2)} km و+6 dB يجعله ${fmt(c.maxr*Math.pow(10,6/20),2)} km. هوائي استقبال اتجاهي (باتش/هيليكال) غالباً أفضل من رفع القدرة، وتقليل خسائر الكابل والاستقطاب مكسب مجاني. التردد الأقل يخسر أقل: الانتقال من 5.8 GHz إلى 2.4 GHz يوفر نحو 7.7 dB.`
              :`Every +6 dB doubles free-space range. Your current range at your margin is ${fmt(c.maxr,2)} km; +3 dB makes ${fmt(c.maxr*Math.pow(10,3/20),2)} km and +6 dB makes ${fmt(c.maxr*Math.pow(10,6/20),2)} km. A directional receive antenna (patch/helical) usually beats more power, and cutting cable/polarization loss is free gain. Lower frequency loses less: 5.8 GHz to 2.4 GHz saves about 7.7 dB.`;
@@ -434,11 +434,11 @@ function localAnswer(q){
     return ar?"اختر إعداداً جاهزاً أو أدخل أرقام جهازك، ثم المسافة والارتفاعات وأعلى عائق. اقرأ الهامش بعد الخبو وخلوص فريسنل في لوحة التحكم، جرّب منزلق المسافة، واحفظ سيناريوهات للمقارنة والتصدير."
              :"Pick a preset or enter your hardware numbers, then distance, heights and the tallest obstacle. Read margin after fade and Fresnel clearance on the dashboard, try the distance slider, and save scenarios to compare and export.";
   if(has("من صنع","من طور","المبرمج","who made","developer","author"))
-    return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى (Programmer Mortada)، وأنا صابونة AI مساعدته داخل المشروع."
-             :"I and this project were made by Programmer Mortada (المبرمج مرتضى); I am Sabouna AI, his assistant inside the project.";
+    return ar?"صنعني وطوّر هذا المشروع المطور مرتضى (Developer Mortada)، وأنا صابونة AI مساعدته داخل المشروع."
+             :"I and this project were made by Developer Mortada (المطور مرتضى); I am Sabouna AI, his assistant inside the project.";
   if(has("اسمك","من أنت","من انت","your name","who are you"))
-    return ar?"أنا صابونة AI 🔴 مساعد المبرمج مرتضى داخل هذا المشروع."
-             :"I am Sabouna AI 🔴, Programmer Mortada's assistant inside this project.";
+    return ar?"أنا صابونة AI 🔴 مساعد المطور مرتضى داخل هذا المشروع."
+             :"I am Sabouna AI 🔴, Developer Mortada's assistant inside this project.";
   return null;
 }
 async function sabAsk(q){
